@@ -63,15 +63,15 @@ export async function getMangaInfo(mangaId, provider = DEFAULT_PROVIDER) {
   return { ...normalizeManga(data.data, provider), chapters: await getChapters(mangaId) };
 }
 
-export async function getChapters(mangaId, language = "en") {
+async function fetchChapters(mangaId, languages) {
   const all = [];
   for (let offset = 0; offset < 3000; offset += 500) {
     const params = new URLSearchParams();
-    params.append("translatedLanguage[]", language);
+    for (const l of languages) params.append("translatedLanguage[]", l);
     params.set("limit", "500");
     params.set("offset", String(offset));
     params.set("includeExternalUrl", "0");
-    params.set("order[chapter]", "asc");
+    params.append("order[chapter]", "asc");
     const data = await request(`/manga/${encodeURIComponent(mangaId)}/feed?${params}`);
     all.push(...(data.data || []));
     if (offset + 500 >= (data.total || 0)) break;
@@ -80,10 +80,18 @@ export async function getChapters(mangaId, language = "en") {
     id: c.id,
     chapter: c.attributes.chapter ?? "?",
     title: c.attributes.title || "",
+    lang: c.attributes.translatedLanguage || "",
     volume: c.attributes.volume || "",
     pages: c.attributes.pages || 0,
     published: c.attributes.publishAt || ""
   }));
+}
+
+// Coba Inggris + Indonesia dulu; kalau kosong, coba semua bahasa.
+export async function getChapters(mangaId, language = "en") {
+  const preferred = [...new Set([language, "en", "id"])];
+  const list = await fetchChapters(mangaId, preferred);
+  return list.length ? list : fetchChapters(mangaId, []);
 }
 
 export async function getPages(chapterId) {
