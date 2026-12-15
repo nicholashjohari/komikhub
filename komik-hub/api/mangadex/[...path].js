@@ -10,6 +10,8 @@ export default async function handler(req, res) {
     path = m ? m[1] : "";
   }
   path = path.replace(/^\/+/, "");
+  // Alamat tes: buka /api/mangadex/ping untuk memastikan versi kode yang sedang jalan
+  if (path === "ping") return res.status(200).json({ ok: true, version: 4, queryKeys: Object.keys(req.query || {}) });
   if (!ALLOWED.some(re => re.test(path))) return res.status(404).json({ message: `Path tidak diizinkan: "${path}" (url: ${req.url})` });
 
   const params = new URLSearchParams();
@@ -24,7 +26,7 @@ export default async function handler(req, res) {
       headers: { accept: "application/json", "user-agent": "KomikHub/2.0" }
     });
     const body = await upstream.text();
-    if (path.startsWith("manga")) res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+    if (upstream.ok && path.startsWith("manga")) res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
     res.status(upstream.status).setHeader("Content-Type", upstream.headers.get("content-type") || "application/json").send(body);
   } catch (error) {
     res.status(502).json({ message: `MangaDex tidak dapat dihubungi. Detail: ${error.message}` });
