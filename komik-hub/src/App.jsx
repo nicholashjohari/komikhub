@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from "react";
 import {Search, BookOpen, Bookmark, Clock3, Compass, ChevronLeft, ChevronRight, X, ExternalLink, Layers, Globe2, SlidersHorizontal, History, Play, Check, ArrowUpDown} from "lucide-react";
-import {searchManga, getChapters, getPages, PROVIDERS} from "./api";
+import {searchManga, getChapters, getPages, PROVIDERS, DEFAULT_PROVIDER} from "./api";
 
 const sources = [
   {name:"Consumet API",type:"Backend self-hosted",detail:"Penghubung katalog dan reader dari provider manga yang dikonfigurasi.",url:"https://github.com/consumet/api.consumet.org",integrated:true},
@@ -19,7 +19,7 @@ export default function App(){
   const [saved,setSaved]=useState(()=>readJSON("komikhub-saved",[]));
   const [history,setHistory]=useState(()=>readJSON("komikhub-history",[]));
   const [tab,setTab]=useState("discover"),[showSources,setShowSources]=useState(false);
-  const [provider,setProvider]=useState("mangasee"),[showFilters,setShowFilters]=useState(false);
+  const [provider,setProvider]=useState(DEFAULT_PROVIDER),[showFilters,setShowFilters]=useState(false);
   async function load(q=activeQuery,s=sort,p=provider){
     setLoading(true);setError("");
     try{setItems(q.trim()?await searchManga({q,order:s,provider:p}):[]);}
