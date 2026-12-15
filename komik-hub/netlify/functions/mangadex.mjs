@@ -7,8 +7,9 @@ export default async (req) => {
   if (req.method !== "GET") return json(405, { message: "Hanya GET yang diizinkan." });
 
   const url = new URL(req.url);
-  const path = url.pathname.replace(/^\/api\/mangadex\/?/, "");
-  if (!ALLOWED.some(re => re.test(path))) return json(404, { message: "Path tidak diizinkan." });
+  const m = url.pathname.match(/^.*?mangadex\/(.*)$/);
+  const path = m ? m[1] : "";
+  if (!ALLOWED.some(re => re.test(path))) return json(404, { message: `Path tidak diizinkan: "${path}" (url: ${url.pathname})` });
 
   try {
     const upstream = await fetch(`https://api.mangadex.org/${path}${url.search}`, {

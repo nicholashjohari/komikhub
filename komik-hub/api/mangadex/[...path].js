@@ -4,8 +4,13 @@ const ALLOWED = [/^manga(\/|$)/, /^at-home\/server\//];
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ message: "Hanya GET yang diizinkan." });
 
-  const path = [].concat(req.query.path || []).join("/");
-  if (!ALLOWED.some(re => re.test(path))) return res.status(404).json({ message: "Path tidak diizinkan." });
+  let path = [].concat(req.query?.path || []).join("/");
+  if (!path) {
+    const m = (req.url || "").split("?")[0].match(/^.*?mangadex\/(.*)$/);
+    path = m ? m[1] : "";
+  }
+  path = path.replace(/^\/+/, "");
+  if (!ALLOWED.some(re => re.test(path))) return res.status(404).json({ message: `Path tidak diizinkan: "${path}" (url: ${req.url})` });
 
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(req.query)) {
