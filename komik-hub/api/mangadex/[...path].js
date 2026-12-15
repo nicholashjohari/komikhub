@@ -4,7 +4,7 @@ const ALLOWED = [/^manga(\/|$)/, /^at-home\/server\//];
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ message: "Hanya GET yang diizinkan." });
 
-  let path = [].concat(req.query?.path || []).join("/");
+  let path = [].concat(req.query?.path ?? req.query?.___path ?? []).join("/");
   if (!path) {
     const m = (req.url || "").split("?")[0].match(/^.*?mangadex\/(.*)$/);
     path = m ? m[1] : "";
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
 
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(req.query)) {
-    if (key === "path") continue;
+    if (key === "path" || key.startsWith("___")) continue;
     for (const v of [].concat(value)) params.append(key, v);
   }
   const qs = params.toString() ? `?${params}` : "";
