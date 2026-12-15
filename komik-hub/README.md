@@ -26,10 +26,11 @@ npm run dev      # terminal 2, frontend di http://localhost:5173
 
 Opsional: salin `server/.env.example` menjadi `server/.env`.
 
-## Deploy
+## Deploy (paling praktis: Vercel atau Netlify saja)
 
-1. Backend (Render/Railway): build `npm install`, start `node server/index.js`, env `FRONTEND_ORIGIN` = URL frontend (tanpa / di akhir).
-2. Cek `https://URL-BACKEND/api/health`.
-3. Frontend (Vercel/Netlify): set `VITE_BACKEND_URL` = URL backend, lalu redeploy.
+Folder `api/` (Vercel) dan `netlify/functions/` (Netlify) berisi fungsi kecil yang meneruskan request ke API MangaDex.
+Jadi cukup deploy repo ini ke Vercel atau Netlify, tanpa server terpisah dan tanpa `VITE_BACKEND_URL`.
+
+`server/index.js` hanya untuk pengembangan lokal (`npm run server` + `npm run dev`).
 
 Konten manga milik MangaDex dan para uploader/scanlator; gunakan sesuai ketentuan MangaDex.
