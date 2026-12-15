@@ -4,19 +4,19 @@ const ALLOWED = [/^manga(\/|$)/, /^at-home\/server\//];
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ message: "Hanya GET yang diizinkan." });
 
-  let path = [].concat(req.query?.path ?? req.query?.___path ?? []).join("/");
+  let path = [].concat(req.query?.path ?? req.query?.["...path"] ?? req.query?.___path ?? []).join("/");
   if (!path) {
     const m = (req.url || "").split("?")[0].match(/^.*?mangadex\/(.*)$/);
     path = m ? m[1] : "";
   }
   path = path.replace(/^\/+/, "");
   // Alamat tes: buka /api/mangadex/ping untuk memastikan versi kode yang sedang jalan
-  if (path === "ping") return res.status(200).json({ ok: true, version: 4, queryKeys: Object.keys(req.query || {}) });
+  if (path === "ping") return res.status(200).json({ ok: true, version: 5, queryKeys: Object.keys(req.query || {}) });
   if (!ALLOWED.some(re => re.test(path))) return res.status(404).json({ message: `Path tidak diizinkan: "${path}" (url: ${req.url})` });
 
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(req.query)) {
-    if (key === "path" || key.startsWith("___")) continue;
+    if (key === "path" || /^[._]/.test(key)) continue; // buang parameter internal Vercel
     for (const v of [].concat(value)) params.append(key, v);
   }
   const qs = params.toString() ? `?${params}` : "";
